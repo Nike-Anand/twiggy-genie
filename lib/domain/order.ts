@@ -162,7 +162,7 @@ export async function getOrder(
     .limit(1);
 
   if (!row) {
-    throw new DomainError("ORDER_NOT_FOUND", "Order not found", 404);
+    throw new DomainError("NOT_FOUND", "Order not found", 404);
   }
   return toOrderView(row, now);
 }
@@ -194,7 +194,7 @@ export async function cancelOrder(
     .limit(1);
 
   if (!row) {
-    throw new DomainError("ORDER_NOT_FOUND", "Order not found", 404);
+    throw new DomainError("NOT_FOUND", "Order not found", 404);
   }
 
   const status = computeOrderStatus(row.placedAt, now, row.cancelledAt);
