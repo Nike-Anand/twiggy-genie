@@ -13,9 +13,12 @@
     "db:seed": "tsx db/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/openai": "^4.0.143",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@neon/config": "^1.18.2",
     "@neon/env": "^2.1.31",
+    "ai": "^7.1.17",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",

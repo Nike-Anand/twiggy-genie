@@ -152,3 +152,16 @@ export const auditLog = pgTable(
   },
   (table) => [index("audit_log_user_id_idx").on(table.userId)],
 );
+
+export const genieSessions = pgTable(
+  "genie_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    pendingCheckout: jsonb("pending_checkout"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("genie_sessions_user_id_idx").on(table.userId)],
+);
