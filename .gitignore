@@ -16,3 +16,6 @@ npm-debug.log*
 Thumbs.db
 
 details.txt
+
+.vercel
+.neon
