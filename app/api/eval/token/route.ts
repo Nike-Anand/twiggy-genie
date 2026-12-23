@@ -1,14 +1,9 @@
-import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getDb } from "@/db";
-import { users } from "@/db/schema";
 import { handleApiError } from "@/lib/api/error";
-import { hashPassword } from "@/lib/auth/password";
-import { upsertProfile, VALID_DIETS } from "@/lib/auth/profile";
+import { createEvalUser } from "@/lib/auth/eval-user";
+import { VALID_DIETS } from "@/lib/auth/profile";
 import { checkRateLimit } from "@/lib/auth/rate-limit";
-import { createBearerToken } from "@/lib/auth/token";
-import { getCityCentroid, resolveCity } from "@/lib/domain/cities";
 import { DomainError } from "@/lib/domain/errors";
 
 const EvalTokenSchema = z.object({
@@ -30,33 +25,8 @@ export async function POST(req: Request) {
     }
 
     const body = EvalTokenSchema.parse(await req.json());
-    const canonicalCity = resolveCity(body.city);
-    const centroid = getCityCentroid(body.city);
-    if (!canonicalCity || !centroid) {
-      throw new DomainError("UNKNOWN_CITY", `Unknown city: ${body.city}`, 400);
-    }
-
-    const db = getDb();
-    const email = `eval-${crypto.randomUUID()}@eval.local`;
-    const passwordHash = await hashPassword(crypto.randomBytes(16).toString("hex"));
-
-    const [user] = await db
-      .insert(users)
-      .values({ email, passwordHash })
-      .returning({ id: users.id });
-
-    await upsertProfile(user.id, {
-      city: canonicalCity,
-      address: body.address ?? `${canonicalCity} Centroid`,
-      lat: body.lat ?? centroid.lat,
-      lng: body.lng ?? centroid.lng,
-      diet: body.diet,
-      allergens: body.allergens,
-      default_budget: body.default_budget,
-    });
-
-    const token = await createBearerToken(user.id, 1);
-    return NextResponse.json({ token }, { status: 201 });
+    const { userId, token } = await createEvalUser(body);
+    return NextResponse.json({ token, user_id: userId }, { status: 201 });
   } catch (err) {
     return handleApiError(err);
   }

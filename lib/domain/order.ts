@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { cartItems, carts, confirmations, dishes, orders } from "@/db/schema";
+import { now as currentTime } from "@/lib/clock";
 import { DomainError } from "./errors";
 
 export type OrderStatus =
@@ -34,7 +35,7 @@ export function getStageDurations(): StageDurationsSec {
 
 export function computeOrderStatus(
   placedAt: Date,
-  now: Date = new Date(),
+  now: Date = currentTime(),
   cancelledAt?: Date | null,
   durations: StageDurationsSec = getStageDurations(),
 ): OrderStatus {
@@ -77,7 +78,7 @@ function toOrderView(row: typeof orders.$inferSelect, now: Date): OrderView {
 
 export async function createOrderFromCart(
   userId: string,
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<OrderView> {
   const db = getDb();
 
@@ -152,7 +153,7 @@ export async function createOrderFromCart(
 export async function getOrder(
   userId: string,
   orderId: string,
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<OrderView> {
   const db = getDb();
   const [row] = await db
@@ -169,7 +170,7 @@ export async function getOrder(
 
 export async function listOrders(
   userId: string,
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<OrderView[]> {
   const db = getDb();
   const rows = await db
@@ -184,7 +185,7 @@ export async function listOrders(
 export async function cancelOrder(
   userId: string,
   orderId: string,
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<OrderView> {
   const db = getDb();
   const [row] = await db

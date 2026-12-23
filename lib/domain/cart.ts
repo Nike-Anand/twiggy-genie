@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { cartItems, carts, dishes, restaurants } from "@/db/schema";
 import { getProfile } from "@/lib/auth/profile";
+import { now as currentTime } from "@/lib/clock";
 import { computeEtaMinutes } from "./eta";
 import { DomainError } from "./errors";
 import { checkDish, isRestaurantOpen } from "./policy";
@@ -116,7 +117,7 @@ export async function getCart(userId: string): Promise<CartView> {
 export async function addToCart(
   userId: string,
   input: { dishId: string; qty: number; replaceCart?: boolean },
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<CartView> {
   if (input.qty <= 0) {
     throw new DomainError("INVALID_QTY", "Quantity must be positive", 400);

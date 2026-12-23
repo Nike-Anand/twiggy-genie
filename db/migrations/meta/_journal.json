@@ -15,6 +15,13 @@
       "when": 1797944833134,
       "tag": "0001_spicy_blur",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798054989169,
+      "tag": "0002_glamorous_patriot",
+      "breakpoints": true
     }
   ]
 }

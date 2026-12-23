@@ -3,6 +3,7 @@ import { z } from "zod";
 import { handleApiError } from "@/lib/api/error";
 import { requireUserId } from "@/lib/auth/session";
 import { createBearerToken } from "@/lib/auth/token";
+import { now as currentTime } from "@/lib/clock";
 import { addCartAllergens, getCart } from "@/lib/domain/cart";
 import { runGenieModel } from "@/lib/genie/agent";
 import { classifyYes, extractSessionAllergens } from "@/lib/genie/classifier";
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
 
         if (currentCart.version !== pending.cart_version) {
           await clearPendingCheckout(userId, session.id);
-        } else if (new Date(pending.expires_at).getTime() <= Date.now()) {
+        } else if (new Date(pending.expires_at).getTime() <= currentTime().getTime()) {
           // Expired: re-run preview_order and show card again
           const previewRes = await mcpClient.callTool({
             name: "preview_order",

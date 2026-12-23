@@ -1,4 +1,5 @@
 import type { Diet } from "@/lib/auth/profile";
+import { now as currentTime } from "@/lib/clock";
 
 export const DATASET_ALLERGEN_TOKENS = [
   "dairy",
@@ -211,7 +212,7 @@ function getIstMinutes(now: Date): number {
 
 export function isRestaurantOpen(
   restaurant: RestaurantOpenInput,
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): RestaurantOpenResult {
   const [startStr, endStr] = restaurant.openHours.split("-");
   if (!startStr || !endStr) {

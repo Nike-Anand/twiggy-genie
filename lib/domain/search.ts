@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { dishes, restaurants } from "@/db/schema";
 import { getProfile } from "@/lib/auth/profile";
+import { now as currentTime } from "@/lib/clock";
 import { computeEtaMinutes } from "./eta";
 import { checkDish, isRestaurantOpen } from "./policy";
 
@@ -50,7 +51,7 @@ export interface SearchResult {
 export async function searchDishes(
   userId: string,
   filters: SearchFilters,
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<SearchResult> {
   const profile = await getProfile(userId);
   if (!profile) {

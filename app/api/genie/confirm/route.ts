@@ -3,6 +3,7 @@ import { z } from "zod";
 import { handleApiError } from "@/lib/api/error";
 import { requireUserId } from "@/lib/auth/session";
 import { createBearerToken } from "@/lib/auth/token";
+import { now as currentTime } from "@/lib/clock";
 import { getCart } from "@/lib/domain/cart";
 import { DomainError } from "@/lib/domain/errors";
 import { callPlaceOrderViaMcp, createGenieMcpClient } from "@/lib/genie/mcp-client";
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
 
     try {
       // Check expiry: if expired, re-run preview_order and return refreshed preview
-      if (new Date(pending.expires_at).getTime() <= Date.now()) {
+      if (new Date(pending.expires_at).getTime() <= currentTime().getTime()) {
         const currentCart = await getCart(userId);
         const previewRes = await mcpClient.callTool({
           name: "preview_order",

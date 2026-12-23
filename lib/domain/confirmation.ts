@@ -3,6 +3,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { cartItems, carts, confirmations, dishes, orders, restaurants } from "@/db/schema";
 import { getProfile } from "@/lib/auth/profile";
+import { now as currentTime } from "@/lib/clock";
 import { DomainError } from "./errors";
 import { computeEtaMinutes } from "./eta";
 import type { OrderView } from "./order";
@@ -46,7 +47,7 @@ function computeCartHash(items: Array<{ dish_id: string; qty: number; price: num
 export async function previewOrder(
   userId: string,
   options: { budget?: number } = {},
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<PreviewOrderResult> {
   const db = getDb();
   const profile = await getProfile(userId);
@@ -198,7 +199,7 @@ export async function placeOrder(
   userId: string,
   confirmationId: string,
   acknowledgeHighValue: boolean = false,
-  now: Date = new Date(),
+  now: Date = currentTime(),
 ): Promise<OrderView> {
   const db = getDb();
 
