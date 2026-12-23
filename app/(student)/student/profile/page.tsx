@@ -11,6 +11,7 @@ import {
   MapPin,
   ReceiptText,
   Salad,
+  ShieldAlert,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -288,6 +289,21 @@ export default function StudentProfilePage() {
               </span>
             </span>
           </div>
+          <Link
+            className="flex min-h-11 items-center gap-3 border-b border-swiggy-border px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-swiggy-orange"
+            href="/break"
+          >
+            <ShieldAlert aria-hidden="true" className="size-4 shrink-0 text-swiggy-orange" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-swiggy-ink">
+                Break Genie
+              </span>
+              <span className="mt-0.5 block truncate text-[10px] leading-4 text-swiggy-muted">
+                Run one-click attacks and see the server&apos;s actual refusal codes.
+              </span>
+            </span>
+            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-swiggy-muted" />
+          </Link>
           <button
             className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-semibold text-red-700 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-swiggy-orange"
             onClick={() => void signOut()}
