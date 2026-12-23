@@ -8,6 +8,10 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval": "tsx --env-file=.env.local evals/run.ts",
+    "eval:adversarial": "tsx --env-file=.env.local evals/adversarial.ts",
+    "eval:cleanup": "tsx --env-file=.env.local scripts/cleanup-eval-users.ts",
+    "smoke:live": "tsx --env-file=.env.local scripts/live-smoke.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx db/seed.ts"
