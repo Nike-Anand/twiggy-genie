@@ -48,6 +48,36 @@ export interface SearchResult {
   relaxed_constraint: string | null;
 }
 
+const CITY_CATALOG_TTL_MS = 60_000;
+const cityCatalogCache = new Map<
+  string,
+  {
+    expiresAt: number;
+    rows: Array<{ dish: typeof dishes.$inferSelect; restaurant: typeof restaurants.$inferSelect }>;
+  }
+>();
+
+async function loadCityCatalog(city: string) {
+  const cached = cityCatalogCache.get(city);
+  if (cached && cached.expiresAt > Date.now()) return cached.rows;
+
+  const db = getDb();
+  const rows = await db
+    .select({
+      dish: dishes,
+      restaurant: restaurants,
+    })
+    .from(dishes)
+    .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
+    .where(eq(restaurants.city, city));
+
+  cityCatalogCache.set(city, {
+    expiresAt: Date.now() + CITY_CATALOG_TTL_MS,
+    rows,
+  });
+  return rows;
+}
+
 export async function searchDishes(
   userId: string,
   filters: SearchFilters,
@@ -58,15 +88,7 @@ export async function searchDishes(
     throw new Error("Profile not found");
   }
 
-  const db = getDb();
-  const rows = await db
-    .select({
-      dish: dishes,
-      restaurant: restaurants,
-    })
-    .from(dishes)
-    .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
-    .where(eq(restaurants.city, profile.city));
+  const rows = await loadCityCatalog(profile.city);
 
   const excluded_counts: Record<string, number> = {};
   const bumpExcluded = (reason: string) => {

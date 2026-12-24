@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -8,14 +8,17 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Minus, Plus, ShieldCheck, ShoppingBag, Sparkles, Trash2 } from 'lucide-react'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
+import { Toast } from '@/components/common/Toast'
 import { getDishImageUrl } from '@/components/student/foodImageCatalog'
 import {
   ApiError,
   cartApi,
   cartQueryKeys,
+  getUserFacingError,
   profileApi,
   profileQueryKeys,
 } from '@/services/api/client'
+import type { CartView } from '@/types/api'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -26,8 +29,13 @@ const currency = new Intl.NumberFormat('en-IN', {
 export default function StudentCartPage() {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const [error, setError] = useState<string | null>(null)
+  const [toast, setToast] = useState<{
+    message: string
+    tone?: 'error' | 'success' | 'info'
+  } | null>(null)
   const [allergenInput, setAllergenInput] = useState('')
+  const seqRef = useRef(0)
+  const queueRef = useRef<Promise<void>>(Promise.resolve())
 
   const cartQuery = useQuery({
     queryKey: cartQueryKeys.all,
@@ -42,75 +50,110 @@ export default function StudentCartPage() {
   const profile = profileQuery.data
 
   const handleError = (err: unknown) => {
-    if (err instanceof ApiError) {
-      if (err.status === 401) {
-        router.replace('/login')
-        return
+    if (err instanceof ApiError && err.status === 401) {
+      router.replace('/login')
+      return
+    }
+    setToast({ tone: 'error', message: getUserFacingError(err, 'Could not update your cart.') })
+  }
+
+  function readCart(): CartView | undefined {
+    return queryClient.getQueryData<CartView>(cartQueryKeys.all) ?? cart
+  }
+
+  function assertBudget(nextTotal: number, budget: number): boolean {
+    if (budget > 0 && nextTotal > budget) {
+      setToast({
+        tone: 'error',
+        message: `Budget limit exceeded — your cart allows up to ${currency.format(budget)} and this would make it ${currency.format(nextTotal)}. Remove an item or raise your budget in Profile.`,
+      })
+      return false
+    }
+    return true
+  }
+
+  function enqueueCartUpdate(
+    optimistic: CartView,
+    rollback: CartView,
+    request: () => Promise<CartView>,
+  ) {
+    const seq = ++seqRef.current
+    queryClient.setQueryData(cartQueryKeys.all, optimistic)
+    queueRef.current = queueRef.current.then(async () => {
+      try {
+        const updated = await request()
+        if (seq === seqRef.current) {
+          queryClient.setQueryData(cartQueryKeys.all, updated)
+        }
+      } catch (err) {
+        handleError(err)
+        if (seq === seqRef.current) {
+          queryClient.setQueryData(cartQueryKeys.all, rollback)
+          void queryClient.invalidateQueries({ queryKey: cartQueryKeys.all })
+        }
       }
-      setError(err.message)
-    } else {
-      setError('Could not update your cart.')
-    }
+    })
   }
 
-  async function applyCart(updated: Awaited<ReturnType<typeof cartApi.get>>) {
-    queryClient.setQueryData(cartQueryKeys.all, updated)
+  function setQty(dishId: string, qty: number) {
+    setToast(null)
+    const prev = readCart()
+    if (!prev) return
+    const item = prev.items.find((line) => line.dish_id === dishId)
+    if (!item) return
+    if (qty > item.qty && !assertBudget(prev.total + item.price * (qty - item.qty), prev.budget)) {
+      return
+    }
+    const nextItems =
+      qty <= 0
+        ? prev.items.filter((line) => line.dish_id !== dishId)
+        : prev.items.map((line) =>
+            line.dish_id === dishId
+              ? { ...line, qty, subtotal: line.price * qty }
+              : line,
+          )
+    const nextTotal = nextItems.reduce((sum, line) => sum + line.subtotal, 0)
+    const optimistic: CartView = {
+      ...prev,
+      items: nextItems,
+      total: nextTotal,
+      restaurant_id: nextItems.length > 0 ? prev.restaurant_id : null,
+      restaurant_name: nextItems.length > 0 ? prev.restaurant_name : null,
+      eta_minutes: nextItems.length > 0 ? prev.eta_minutes : null,
+      version: prev.version + 1,
+    }
+    enqueueCartUpdate(optimistic, prev, () =>
+      qty <= 0 ? cartApi.removeItem(dishId) : cartApi.setQty(dishId, qty),
+    )
   }
 
-  async function setQty(dishId: string, qty: number) {
-    setError(null)
-    const prev = queryClient.getQueryData<Awaited<ReturnType<typeof cartApi.get>>>(cartQueryKeys.all)
-    if (prev) {
-      const nextItems =
-        qty <= 0
-          ? prev.items.filter((i) => i.dish_id !== dishId)
-          : prev.items.map((i) =>
-              i.dish_id === dishId ? { ...i, qty, subtotal: i.price * qty } : i,
-            )
-      const nextTotal = nextItems.reduce((s, i) => s + i.subtotal, 0)
-      queryClient.setQueryData(cartQueryKeys.all, {
-        ...prev,
-        items: nextItems,
-        total: nextTotal,
-      })
+  function removeItem(dishId: string) {
+    setToast(null)
+    const prev = readCart()
+    if (!prev) return
+    const nextItems = prev.items.filter((line) => line.dish_id !== dishId)
+    const optimistic: CartView = {
+      ...prev,
+      items: nextItems,
+      total: nextItems.reduce((sum, line) => sum + line.subtotal, 0),
+      restaurant_id: nextItems.length > 0 ? prev.restaurant_id : null,
+      restaurant_name: nextItems.length > 0 ? prev.restaurant_name : null,
+      eta_minutes: nextItems.length > 0 ? prev.eta_minutes : null,
+      version: prev.version + 1,
     }
-    try {
-      const updated =
-        qty <= 0 ? await cartApi.removeItem(dishId) : await cartApi.setQty(dishId, qty)
-      await applyCart(updated)
-    } catch (err) {
-      if (prev) queryClient.setQueryData(cartQueryKeys.all, prev)
-      handleError(err)
-    }
-  }
-
-  async function removeItem(dishId: string) {
-    setError(null)
-    const prev = queryClient.getQueryData<Awaited<ReturnType<typeof cartApi.get>>>(cartQueryKeys.all)
-    if (prev) {
-      const nextItems = prev.items.filter((i) => i.dish_id !== dishId)
-      queryClient.setQueryData(cartQueryKeys.all, {
-        ...prev,
-        items: nextItems,
-        total: nextItems.reduce((s, i) => s + i.subtotal, 0),
-      })
-    }
-    try {
-      await applyCart(await cartApi.removeItem(dishId))
-    } catch (err) {
-      if (prev) queryClient.setQueryData(cartQueryKeys.all, prev)
-      handleError(err)
-    }
+    enqueueCartUpdate(optimistic, prev, () => cartApi.removeItem(dishId))
   }
 
   async function addAllergen(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const value = allergenInput.trim()
     if (!value) return
-    setError(null)
+    setToast(null)
     try {
-      await applyCart(await cartApi.addAllergens([value]))
+      const updated = await cartApi.addAllergens([value])
+      queryClient.setQueryData(cartQueryKeys.all, updated)
       setAllergenInput('')
+      setToast({ tone: 'success', message: `Added "${value}" to allergen checks.` })
     } catch (err) {
       handleError(err)
     }
@@ -144,6 +187,13 @@ export default function StudentCartPage() {
 
   return (
     <div className="space-y-4 pb-[calc(190px+env(safe-area-inset-bottom))] pt-4">
+      {toast ? (
+        <Toast
+          message={toast.message}
+          onDismiss={() => setToast(null)}
+          tone={toast.tone}
+        />
+      ) : null}
       <Link
         className="inline-flex min-h-9 items-center gap-2 text-sm font-bold text-[#FE5300]"
         href={menuHref}
@@ -230,7 +280,7 @@ export default function StudentCartPage() {
                     <button
                       aria-label={`Decrease ${item.name} quantity`}
                       className="grid size-7 place-items-center rounded-full"
-                      onClick={() => void setQty(item.dish_id, item.qty - 1)}
+                      onClick={() => setQty(item.dish_id, item.qty - 1)}
                       type="button"
                     >
                       <Minus aria-hidden="true" className="size-3.5" />
@@ -241,7 +291,7 @@ export default function StudentCartPage() {
                     <button
                       aria-label={`Increase ${item.name} quantity`}
                       className="grid size-7 place-items-center rounded-full"
-                      onClick={() => void setQty(item.dish_id, item.qty + 1)}
+                      onClick={() => setQty(item.dish_id, item.qty + 1)}
                       type="button"
                     >
                       <Plus aria-hidden="true" className="size-3.5" />
@@ -250,7 +300,7 @@ export default function StudentCartPage() {
                 </div>
                 <button
                   className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-bold text-red-700"
-                  onClick={() => void removeItem(item.dish_id)}
+                  onClick={() => removeItem(item.dish_id)}
                   type="button"
                 >
                   <Trash2 aria-hidden="true" className="size-3.5" />
@@ -369,15 +419,6 @@ export default function StudentCartPage() {
               and opening hours before placing the order.
             </p>
           </section>
-
-          {error ? (
-            <p
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-800"
-              role="alert"
-            >
-              {error}
-            </p>
-          ) : null}
 
           <div className="safe-bottom fixed bottom-[calc(78px+env(safe-area-inset-bottom))] left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-swiggy-border/80 bg-white/95 px-4 pt-3 shadow-[0_-8px_30px_rgba(2,6,12,0.08)] backdrop-blur-xl">
             <div className="flex items-center gap-3">

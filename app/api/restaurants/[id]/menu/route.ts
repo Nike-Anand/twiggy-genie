@@ -8,6 +8,33 @@ import { requireUserId } from "@/lib/auth/session";
 import { DomainError } from "@/lib/domain/errors";
 import { checkDish, isRestaurantOpen } from "@/lib/domain/policy";
 
+const MENU_CACHE_TTL_MS = 60_000;
+const menuCache = new Map<string, { expiresAt: number; restaurant: typeof restaurants.$inferSelect; dishes: Array<typeof dishes.$inferSelect> }>();
+
+async function loadMenuCatalog(restaurantId: string) {
+  const cached = menuCache.get(restaurantId);
+  if (cached && cached.expiresAt > Date.now()) return cached;
+
+  const db = getDb();
+  const [[restaurant], menuDishes] = await Promise.all([
+    db
+      .select()
+      .from(restaurants)
+      .where(eq(restaurants.id, restaurantId))
+      .limit(1),
+    db.select().from(dishes).where(eq(dishes.restaurantId, restaurantId)),
+  ]);
+  if (!restaurant) return null;
+
+  const entry = {
+    expiresAt: Date.now() + MENU_CACHE_TTL_MS,
+    restaurant,
+    dishes: menuDishes,
+  };
+  menuCache.set(restaurantId, entry);
+  return entry;
+}
+
 export async function GET(
   req: Request,
   context: { params: Promise<{ id: string }> },
@@ -15,23 +42,15 @@ export async function GET(
   try {
     const userId = await requireUserId(req);
     const { id } = await context.params;
-    const db = getDb();
+    const [catalog, profile] = await Promise.all([
+      loadMenuCatalog(id),
+      getProfile(userId),
+    ]);
 
-    const [restaurant] = await db
-      .select()
-      .from(restaurants)
-      .where(eq(restaurants.id, id))
-      .limit(1);
-
-    if (!restaurant) {
+    if (!catalog) {
       throw new DomainError("RESTAURANT_NOT_FOUND", "Restaurant not found", 404);
     }
-
-    const profile = await getProfile(userId);
-    const menuDishes = await db
-      .select()
-      .from(dishes)
-      .where(eq(dishes.restaurantId, id));
+    const { restaurant, dishes: menuDishes } = catalog;
 
     const openStatus = isRestaurantOpen({
       isOpen: restaurant.isOpen,

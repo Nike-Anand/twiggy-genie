@@ -21,6 +21,7 @@ import {
 import { ErrorState } from '@/components/common/ErrorState'
 import {
   authApi,
+  cartQueryKeys,
   orderQueryKeys,
   ordersApi,
   profileApi,
@@ -90,6 +91,7 @@ export default function StudentProfilePage() {
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(profileQueryKeys.current, updated)
+      void queryClient.invalidateQueries({ queryKey: cartQueryKeys.all })
       setFormError(null)
       setSavedMessage('Profile updated.')
     },

@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { carts } from "@/db/schema";
 import { handleApiError } from "@/lib/api/error";
 import { getProfile, ProfileSchema, upsertProfile } from "@/lib/auth/profile";
 import { requireUserId } from "@/lib/auth/session";
@@ -21,7 +24,14 @@ export async function PUT(req: Request) {
   try {
     const userId = await requireUserId(req);
     const body = ProfileSchema.parse(await req.json());
-    const profile = await upsertProfile(userId, body);
+    const db = getDb();
+    const [profile] = await Promise.all([
+      upsertProfile(userId, body),
+      db
+        .update(carts)
+        .set({ budget: body.default_budget, updatedAt: new Date() })
+        .where(eq(carts.userId, userId)),
+    ]);
     return NextResponse.json(profile);
   } catch (err) {
     return handleApiError(err);

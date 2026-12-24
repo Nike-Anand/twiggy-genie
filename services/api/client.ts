@@ -58,6 +58,42 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   return body as T
 }
 
+const inr = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
+export function getUserFacingError(
+  error: unknown,
+  fallback = 'Something went wrong. Please try again.',
+): string {
+  if (error instanceof ApiError) {
+    const body = error.body as {
+      total?: number
+      budget?: number
+      next_open_time?: string
+    }
+    if (error.code === 'OVER_BUDGET' && typeof body.budget === 'number') {
+      const totalPart =
+        typeof body.total === 'number'
+          ? ` This change would make the cart ${inr.format(body.total)}.`
+          : ''
+      return `Budget limit exceeded — your cart allows up to ${inr.format(body.budget)}.${totalPart} Remove an item or raise your budget in Profile.`
+    }
+    if (error.code === 'RESTAURANT_CLOSED') {
+      return body.next_open_time
+        ? `This restaurant is closed right now. It opens at ${body.next_open_time} IST.`
+        : 'This restaurant is closed right now.'
+    }
+    if (error.code === 'MIXED_RESTAURANT') {
+      return 'Your cart has items from another restaurant. Replace the cart to add this dish.'
+    }
+    return error.message || fallback
+  }
+  return error instanceof Error ? error.message : fallback
+}
+
 export const authApi = {
   login: (credentials: { email: string; password: string }) =>
     apiRequest<AuthSession>('/api/auth/login', {

@@ -1,31 +1,11 @@
-'use client'
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { SESSION_COOKIE_NAME } from '@/lib/auth/session'
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { LoadingState } from '@/components/common/LoadingState'
-import { profileApi } from '@/services/api/client'
-
-export default function HomePage() {
-  const router = useRouter()
-
-  useEffect(() => {
-    let active = true
-    profileApi
-      .get()
-      .then(() => {
-        if (active) router.replace('/student/home')
-      })
-      .catch(() => {
-        if (active) router.replace('/login')
-      })
-    return () => {
-      active = false
-    }
-  }, [router])
-
-  return (
-    <main className="grid min-h-screen place-items-center bg-swiggy-canvas">
-      <LoadingState label="Opening Twiggy..." />
-    </main>
-  )
+export default async function HomePage() {
+  const cookieStore = await cookies()
+  if (cookieStore.get(SESSION_COOKIE_NAME)?.value) {
+    redirect('/student/home')
+  }
+  redirect('/login')
 }
