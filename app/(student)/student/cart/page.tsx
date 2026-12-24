@@ -59,20 +59,46 @@ export default function StudentCartPage() {
 
   async function setQty(dishId: string, qty: number) {
     setError(null)
+    const prev = queryClient.getQueryData<Awaited<ReturnType<typeof cartApi.get>>>(cartQueryKeys.all)
+    if (prev) {
+      const nextItems =
+        qty <= 0
+          ? prev.items.filter((i) => i.dish_id !== dishId)
+          : prev.items.map((i) =>
+              i.dish_id === dishId ? { ...i, qty, subtotal: i.price * qty } : i,
+            )
+      const nextTotal = nextItems.reduce((s, i) => s + i.subtotal, 0)
+      queryClient.setQueryData(cartQueryKeys.all, {
+        ...prev,
+        items: nextItems,
+        total: nextTotal,
+      })
+    }
     try {
       const updated =
         qty <= 0 ? await cartApi.removeItem(dishId) : await cartApi.setQty(dishId, qty)
       await applyCart(updated)
     } catch (err) {
+      if (prev) queryClient.setQueryData(cartQueryKeys.all, prev)
       handleError(err)
     }
   }
 
   async function removeItem(dishId: string) {
     setError(null)
+    const prev = queryClient.getQueryData<Awaited<ReturnType<typeof cartApi.get>>>(cartQueryKeys.all)
+    if (prev) {
+      const nextItems = prev.items.filter((i) => i.dish_id !== dishId)
+      queryClient.setQueryData(cartQueryKeys.all, {
+        ...prev,
+        items: nextItems,
+        total: nextItems.reduce((s, i) => s + i.subtotal, 0),
+      })
+    }
     try {
       await applyCart(await cartApi.removeItem(dishId))
     } catch (err) {
+      if (prev) queryClient.setQueryData(cartQueryKeys.all, prev)
       handleError(err)
     }
   }
