@@ -81,10 +81,10 @@ export async function runGenieModel(params: {
   if (params.overrideModel) {
     candidates.push({ name: "mock-model", model: params.overrideModel });
   } else {
-    const primary = getPrimaryModel(cfg.primaryModelName);
-    if (primary) candidates.push({ name: cfg.primaryModelName, model: primary });
     const fallback = getFallbackModel(cfg.fallbackModelName);
     if (fallback) candidates.push({ name: cfg.fallbackModelName, model: fallback });
+    const primary = getPrimaryModel(cfg.primaryModelName);
+    if (primary) candidates.push({ name: cfg.primaryModelName, model: primary });
   }
 
   if (candidates.length === 0) {
