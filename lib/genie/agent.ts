@@ -26,7 +26,7 @@ export interface GenieModelConfig {
 export function getModelConfig(): GenieModelConfig {
   return {
     primaryModelName: process.env.GENIE_PRIMARY_MODEL ?? "gemini-2.5-flash",
-    fallbackModelName: process.env.GENIE_FALLBACK_MODEL ?? "llama-3.3-70b-versatile",
+    fallbackModelName: process.env.GENIE_FALLBACK_MODEL ?? "openai/gpt-oss-120b",
   };
 }
 
