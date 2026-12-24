@@ -410,7 +410,15 @@ export function GenieDrawer() {
                           : 'rounded-2xl rounded-tl-md border border-swiggy-border bg-white text-swiggy-ink shadow-[0_3px_12px_rgba(2,6,12,0.04)]'
                       }`}
                     >
-                      {message.content}
+                      {message.content.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+                        part.startsWith('**') && part.endsWith('**') ? (
+                          <strong key={idx} className="font-semibold text-swiggy-ink">
+                            {part.slice(2, -2)}
+                          </strong>
+                        ) : (
+                          part
+                        ),
+                      )}
                     </div>
                     {message.traces && message.traces.length > 0 ? (
                       <details className="group mt-1.5 max-w-full text-[11px] text-swiggy-muted">
