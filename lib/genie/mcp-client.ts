@@ -92,10 +92,14 @@ export function buildGenieModelTools(
         const merged = Array.from(
           new Set([...(args.avoid_allergens ?? []), ...opts.sessionAllergens]),
         );
-        return callMcp("search_restaurants", {
+        const res = await callMcp("search_restaurants", {
           ...args,
           ...(merged.length > 0 ? { avoid_allergens: merged } : {}),
         });
+        if (Array.isArray(res.results) && res.results.length > 15) {
+          return { ...res, results: res.results.slice(0, 15), total_matches: res.results.length };
+        }
+        return res;
       },
     }),
 
