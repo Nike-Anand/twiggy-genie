@@ -44,7 +44,7 @@ function getFallbackModel(name: string): LanguageModel | null {
       baseURL: "https://api.groq.com/openai/v1",
       apiKey: groqKey,
     });
-    return groq(name);
+    return groq.chat(name);
   }
   const openRouterKey = process.env.OPENROUTER_API_KEY;
   if (openRouterKey) {
