@@ -25,6 +25,15 @@ const statusLabels: Record<OrderStatus, string> = {
   CANCELLED: 'Cancelled',
 }
 
+const stepDescriptions: Record<OrderStatus, string> = {
+  PLACED: 'We sent your order to the kitchen',
+  ACCEPTED: 'Kitchen accepted and queued it',
+  PREPARING: 'Your food is being cooked fresh',
+  OUT_FOR_DELIVERY: 'The rider picked up your order',
+  DELIVERED: 'Enjoy your meal!',
+  CANCELLED: '',
+}
+
 const trackingSteps: ReadonlyArray<{ status: OrderStatus; label: string }> = [
   { status: 'PLACED', label: 'Placed' },
   { status: 'ACCEPTED', label: 'Accepted' },
@@ -127,36 +136,58 @@ export default function StudentOrderDetailPage() {
             </span>
           </div>
         ) : (
-          <ol className="mt-4 space-y-3">
+          <ol className="mt-4">
             {trackingSteps.map((step, index) => {
               const isDone = index < currentStepIndex
               const isCurrent = index === currentStepIndex
+              const isLast = index === trackingSteps.length - 1
               return (
-                <li className="flex items-center gap-2.5 text-sm" key={step.status}>
-                  {isDone ? (
-                    <CheckCircle2
+                <li className="relative flex gap-3 pb-4 last:pb-0" key={step.status}>
+                  {!isLast ? (
+                    <span
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[#1BA672]"
+                      className={`absolute left-[9px] top-6 h-[calc(100%-16px)] w-[2px] rounded-full ${
+                        isDone ? 'bg-[#1BA672]/40' : 'bg-[#F0E4DE]'
+                      }`}
                     />
-                  ) : isCurrent ? (
-                    <Loader2
-                      aria-hidden="true"
-                      className="size-4 shrink-0 animate-spin text-[#FE5300]"
-                    />
-                  ) : (
-                    <Circle aria-hidden="true" className="size-4 shrink-0 text-[#D1C7C3]" />
-                  )}
-                  <span
-                    className={
-                      isDone
-                        ? 'font-semibold text-[#110500]'
-                        : isCurrent
-                          ? 'font-extrabold text-[#FE5300]'
-                          : 'text-[#81736D]'
-                    }
-                  >
-                    {step.label}
+                  ) : null}
+                  <span className="relative z-10 mt-0.5 grid size-[20px] shrink-0 place-items-center">
+                    {isDone ? (
+                      <CheckCircle2
+                        aria-hidden="true"
+                        className="size-5 text-[#1BA672]"
+                      />
+                    ) : isCurrent ? (
+                      <span className="grid size-5 place-items-center rounded-full bg-[#FFF0E7] ring-2 ring-[#FF5200]/20">
+                        <Loader2
+                          aria-hidden="true"
+                          className="size-3.5 animate-spin text-[#FE5300]"
+                        />
+                      </span>
+                    ) : (
+                      <Circle aria-hidden="true" className="size-5 text-[#D9CEC9]" />
+                    )}
                   </span>
+                  <div className="min-w-0">
+                    <p
+                      className={`text-sm leading-5 ${
+                        isDone
+                          ? 'font-bold text-[#110500]'
+                          : isCurrent
+                            ? 'font-extrabold text-[#FE5300]'
+                            : 'font-semibold text-[#81736D]'
+                      }`}
+                    >
+                      {step.label}
+                    </p>
+                    <p
+                      className={`mt-0.5 text-[11px] leading-4 ${
+                        isDone || isCurrent ? 'text-[#8A7D77]' : 'text-[#B5A9A4]'
+                      }`}
+                    >
+                      {stepDescriptions[step.status]}
+                    </p>
+                  </div>
                 </li>
               )
             })}

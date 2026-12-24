@@ -151,8 +151,28 @@ export default function LoginPage() {
         {/* Right sign-in panel */}
         <section className="flex flex-col justify-between p-8 sm:p-10">
           <div>
-            <div className="flex justify-end">
-              <BackendHealthBadge />
+            <div className="mb-6 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 md:hidden">
+                <Image
+                  alt="Twiggy"
+                  className="size-10 rounded-xl object-contain"
+                  height={40}
+                  src="/images/logo.png"
+                  unoptimized
+                  width={40}
+                />
+                <div>
+                  <p className="text-base font-extrabold tracking-tight text-slate-900">
+                    Twiggy
+                  </p>
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Genie · Food ordering
+                  </p>
+                </div>
+              </div>
+              <div className="ml-auto">
+                <BackendHealthBadge />
+              </div>
             </div>
 
             <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">

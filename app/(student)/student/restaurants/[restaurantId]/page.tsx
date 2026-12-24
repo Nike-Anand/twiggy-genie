@@ -2,16 +2,17 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Star, Utensils } from 'lucide-react'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
-import { LoadingState } from '@/components/common/LoadingState'
 import { AddToCartButton } from '@/components/student/AddToCartButton'
 import { DishSearchInput } from '@/components/student/DishSearchInput'
 import { FloatingCartBar } from '@/components/student/FloatingCartBar'
 import { RestaurantSummaryCard } from '@/components/student/RestaurantSummaryCard'
+import { getDishImageUrl } from '@/components/student/foodImageCatalog'
 import {
   ApiError,
   cartApi,
@@ -151,7 +152,31 @@ export default function RestaurantDetailPage() {
   }
 
   if (menuQuery.isLoading) {
-    return <LoadingState label="Opening the restaurant menu..." />
+    return (
+      <div className="space-y-4 pt-4" role="status" aria-label="Loading menu">
+        <div className="skeleton h-4 w-28 rounded-full" />
+        <div className="surface-card space-y-3 p-4">
+          <div className="skeleton h-6 w-2/3 rounded-full" />
+          <div className="skeleton h-3 w-1/2 rounded-full" />
+          <div className="flex gap-2 pt-1">
+            <div className="skeleton h-7 w-16 rounded-full" />
+            <div className="skeleton h-7 w-20 rounded-full" />
+            <div className="skeleton h-7 w-24 rounded-full" />
+          </div>
+        </div>
+        {[0, 1, 2, 3].map((index) => (
+          <div className="surface-card flex gap-3 p-4" key={index}>
+            <div className="flex-1 space-y-2">
+              <div className="skeleton h-4 w-2/3 rounded-full" />
+              <div className="skeleton h-3 w-1/2 rounded-full" />
+              <div className="skeleton h-3 w-1/3 rounded-full" />
+              <div className="skeleton h-4 w-16 rounded-full" />
+            </div>
+            <div className="skeleton h-16 w-20 shrink-0 rounded-xl" />
+          </div>
+        ))}
+      </div>
+    )
   }
   if (menuQuery.isError || !menu) {
     return (
@@ -254,10 +279,10 @@ export default function RestaurantDetailPage() {
           {filterOptions.map(({ label, value, marker }) => (
             <button
               aria-pressed={menuFilter === value}
-              className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5200] ${
+              className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[11px] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5200] ${
                 menuFilter === value
-                  ? 'border-[#FF5200] bg-[#FF5200] text-white'
-                  : 'border-[#F2D1C4] bg-[#FFF9F5] text-[#2A2420]'
+                  ? 'border-[#FF5200] bg-[#FF5200] text-white shadow-[0_4px_12px_rgba(255,82,0,0.22)]'
+                  : 'border-swiggy-border bg-white text-[#4B4F57] hover:border-[#FF5200]/30 hover:bg-[#FFF9F5]'
               }`}
               key={value}
               onClick={() => setMenuFilter(value)}
@@ -292,7 +317,9 @@ export default function RestaurantDetailPage() {
               const vegetarian = dish.veg_type === 'veg'
               return (
                 <article
-                  className="flex items-start justify-between gap-3 rounded-2xl border border-swiggy-border bg-white p-4"
+                  className={`surface-card surface-card-hover flex items-start justify-between gap-3 p-3.5 ${
+                    dish.eligible ? '' : 'bg-[#FBFBFC]'
+                  }`}
                   key={dish.dish_id}
                 >
                   <div className="min-w-0 flex-1">
@@ -337,16 +364,31 @@ export default function RestaurantDetailPage() {
                       {currency.format(dish.price)}
                     </p>
                   </div>
-                  <AddToCartButton
-                    canAdd={canAddItems && !cartBusy}
-                    disabledDescriptionId="menu-add-disabled-reason"
-                    isAvailable={dish.eligible}
-                    itemName={dish.name}
-                    onAdd={() => void addDish(dish.dish_id)}
-                    onDecrement={() => void changeQty(dish.dish_id, quantity - 1)}
-                    onIncrement={() => void changeQty(dish.dish_id, quantity + 1)}
-                    quantity={quantity}
-                  />
+                  <div className="flex shrink-0 flex-col items-center gap-2">
+                    <div
+                      className={`relative h-[64px] w-[82px] overflow-hidden rounded-xl border border-swiggy-border bg-swiggy-canvas ${
+                        dish.eligible ? '' : 'grayscale opacity-60'
+                      }`}
+                    >
+                      <Image
+                        alt={`${dish.name} dish photo`}
+                        className="object-cover"
+                        fill
+                        sizes="82px"
+                        src={getDishImageUrl(dish)}
+                      />
+                    </div>
+                    <AddToCartButton
+                      canAdd={canAddItems && !cartBusy}
+                      disabledDescriptionId="menu-add-disabled-reason"
+                      isAvailable={dish.eligible}
+                      itemName={dish.name}
+                      onAdd={() => void addDish(dish.dish_id)}
+                      onDecrement={() => void changeQty(dish.dish_id, quantity - 1)}
+                      onIncrement={() => void changeQty(dish.dish_id, quantity + 1)}
+                      quantity={quantity}
+                    />
+                  </div>
                 </article>
               )
             })}

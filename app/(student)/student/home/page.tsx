@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useMemo, useState, useEffect } from 'react'
+import { ArrowRight, ChevronDown, Sparkles, Wallet, Zap } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
-import { LoadingState } from '@/components/common/LoadingState'
 import { CuisineRail } from '@/components/student/CuisineRail'
 import { HomeFilterBar } from '@/components/student/HomeFilterBar'
 import { ShowcaseRestaurantCard, type RestaurantListItem } from '@/components/student/ShowcaseRestaurantCard'
@@ -46,6 +45,29 @@ function relaxedLabel(constraint: string | null): string {
   if (constraint === 'max_eta') return 'delivery time'
   if (constraint === 'min_rating') return 'rating'
   return constraint ?? 'a constraint'
+}
+
+function RestaurantListSkeleton() {
+  return (
+    <div aria-label="Loading restaurants" className="space-y-3" role="status">
+      {[0, 1, 2, 3].map((index) => (
+        <div className="surface-card flex gap-3 p-3" key={index}>
+          <div className="skeleton h-[96px] w-[118px] shrink-0 rounded-[14px]" />
+          <div className="flex flex-1 flex-col justify-between py-1">
+            <div className="space-y-2">
+              <div className="skeleton h-3.5 w-3/4 rounded-full" />
+              <div className="skeleton h-2.5 w-1/2 rounded-full" />
+            </div>
+            <div className="skeleton h-2.5 w-full rounded-full" />
+            <div className="flex items-center justify-between">
+              <div className="skeleton h-5 w-16 rounded-full" />
+              <div className="skeleton h-6 w-24 rounded-full" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export default function StudentHomePage() {
@@ -128,31 +150,47 @@ export default function StudentHomePage() {
       <div className="space-y-5 px-4 pb-4 pt-4">
         <div
           aria-label="Food delivery preferences"
-          className="grid grid-cols-2 rounded-full bg-[#F4F5F7] p-1"
+          className="grid grid-cols-2 gap-2"
           role="group"
         >
           {[
-            { label: 'UNDER ₹200', active: under200Only, onToggle: () => setUnder200Only((c) => !c) },
-            { label: 'FAST DELIVERY', active: fastDeliveryOnly, onToggle: () => setFastDeliveryOnly((c) => !c) },
-          ].map((filter) => (
-            <button
-              aria-pressed={filter.active}
-              className={`min-h-10 rounded-full px-2 text-xs font-extrabold transition ${
-                filter.active
-                  ? 'bg-white text-[#FF5200] shadow-[0_1px_5px_rgba(2,6,12,0.12)]'
-                  : 'text-[#02060C]'
-              }`}
-              key={filter.label}
-              onClick={() => {
-                filter.onToggle()
-                resetVisibleCount()
-              }}
-              style={{ fontSize: '12px', fontWeight: 800 }}
-              type="button"
-            >
-              {filter.label}
-            </button>
-          ))}
+            {
+              label: 'UNDER ₹200',
+              active: under200Only,
+              onToggle: () => setUnder200Only((c) => !c),
+              icon: Wallet,
+            },
+            {
+              label: 'FAST DELIVERY',
+              active: fastDeliveryOnly,
+              onToggle: () => setFastDeliveryOnly((c) => !c),
+              icon: Zap,
+            },
+          ].map((filter) => {
+            const Icon = filter.icon
+            return (
+              <button
+                aria-pressed={filter.active}
+                className={`flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 text-[11px] font-extrabold tracking-wide transition ${
+                  filter.active
+                    ? 'border-[#FF5200]/30 bg-[#FFF3EC] text-[#FF5200] shadow-[0_4px_12px_rgba(255,82,0,0.10)]'
+                    : 'border-swiggy-border bg-white text-[#2A2D33] hover:border-[#D5D9DF] hover:bg-[#FAFBFC]'
+                }`}
+                key={filter.label}
+                onClick={() => {
+                  filter.onToggle()
+                  resetVisibleCount()
+                }}
+                type="button"
+              >
+                <Icon
+                  aria-hidden="true"
+                  className={`size-3.5 ${filter.active ? 'text-[#FF5200]' : 'text-swiggy-muted'}`}
+                />
+                {filter.label}
+              </button>
+            )
+          })}
         </div>
 
         <CuisineRail
@@ -191,7 +229,42 @@ export default function StudentHomePage() {
           vegetarianOnly={vegetarianOnly}
         />
 
-        <section aria-label="Restaurants" className="space-y-2" id="restaurants">
+        <section
+          aria-label="Ask Twiggy Genie"
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b2b17] via-[#113a20] to-[#1c5630] p-4 text-white shadow-[0_12px_30px_rgba(11,43,23,0.24)]"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute -right-8 -top-10 size-32 rounded-full bg-[#FF5200]/25 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-12 left-10 size-28 rounded-full bg-emerald-300/15 blur-2xl"
+          />
+          <div className="relative flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+              <Sparkles aria-hidden="true" className="size-5 text-[#FF9A62]" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-extrabold tracking-tight">
+                Not sure what to eat?
+              </p>
+              <p className="mt-0.5 text-[11px] leading-4 text-white/70">
+                Ask Genie — it checks diet, allergens, budget, ETA and open hours for you.
+              </p>
+            </div>
+            <button
+              className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-white px-3 text-[11px] font-extrabold text-[#0b2b17] shadow-sm transition hover:bg-[#FFF4EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              onClick={() => window.dispatchEvent(new CustomEvent('twiggy:open-genie'))}
+              type="button"
+            >
+              Ask Genie
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </button>
+          </div>
+        </section>
+
+        <section aria-label="Restaurants" className="space-y-3" id="restaurants">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold tracking-tight text-[#02060C]">
               Top restaurants in {profileQuery.data?.city ?? 'your city'}
@@ -225,7 +298,7 @@ export default function StudentHomePage() {
           ) : null}
 
           {searchQuery.isLoading ? (
-            <LoadingState label="Finding dishes in your city..." />
+            <RestaurantListSkeleton />
           ) : searchQuery.isError ? (
             <div className="space-y-2">
               <ErrorState message="We couldn't load restaurants. Please try again." />
@@ -239,18 +312,24 @@ export default function StudentHomePage() {
             </div>
           ) : visibleRestaurants.length ? (
             <>
-              <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
-                {visibleRestaurants.slice(0, visibleCount).map((restaurant) => (
-                  <ShowcaseRestaurantCard key={restaurant.id} restaurant={restaurant} />
+              <div className="space-y-3">
+                {visibleRestaurants.slice(0, visibleCount).map((restaurant, index) => (
+                  <div
+                    className="animate-[fadeIn_320ms_ease_both]"
+                    key={restaurant.id}
+                    style={{ animationDelay: `${Math.min(index, 5) * 35}ms` }}
+                  >
+                    <ShowcaseRestaurantCard restaurant={restaurant} />
+                  </div>
                 ))}
               </div>
               {visibleCount < visibleRestaurants.length ? (
                 <button
-                  className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white text-sm font-bold text-[#02060C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5200]"
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-swiggy-border bg-white text-sm font-bold text-[#02060C] shadow-sm transition hover:border-[#FF5200]/30 hover:bg-[#FFF9F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5200]"
                   onClick={() => setVisibleCount((current) => current + 12)}
                   type="button"
                 >
-                  Show more
+                  Show more restaurants
                   <ChevronDown aria-hidden="true" className="size-4 text-[#686B78]" />
                 </button>
               ) : null}

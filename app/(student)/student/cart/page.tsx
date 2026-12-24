@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react'
+import { ArrowLeft, Minus, Plus, ShieldCheck, ShoppingBag, Sparkles, Trash2 } from 'lucide-react'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { getDishImageUrl } from '@/components/student/foodImageCatalog'
@@ -117,7 +117,7 @@ export default function StudentCartPage() {
   )
 
   return (
-    <div className="space-y-4 pb-[calc(100px+env(safe-area-inset-bottom))] pt-4">
+    <div className="space-y-4 pb-[calc(190px+env(safe-area-inset-bottom))] pt-4">
       <Link
         className="inline-flex min-h-9 items-center gap-2 text-sm font-bold text-[#FE5300]"
         href={menuHref}
@@ -315,6 +315,29 @@ export default function StudentCartPage() {
                 <dd className="text-[#110500]">{currency.format(cart.total)}</dd>
               </div>
             </dl>
+            {cart.budget > 0 ? (
+              <div className="mt-3">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#635B56]">
+                  <span>Budget used</span>
+                  <span>
+                    {Math.min(100, Math.round((cart.total / cart.budget) * 100))}% of{' '}
+                    {currency.format(cart.budget)}
+                  </span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-swiggy-canvas">
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-500 ${
+                      cart.total / cart.budget > 0.85
+                        ? 'bg-gradient-to-r from-amber-400 to-[#FE5300]'
+                        : 'bg-gradient-to-r from-[#1BA672] to-emerald-400'
+                    }`}
+                    style={{
+                      width: `${Math.min(100, Math.round((cart.total / cart.budget) * 100))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ) : null}
             <p className="mt-3 text-[11px] leading-5 text-[#635B56]">
               No delivery fee is added by Twiggy. Genie re-checks diet, allergens, budget, ETA
               and opening hours before placing the order.
@@ -330,16 +353,29 @@ export default function StudentCartPage() {
             </p>
           ) : null}
 
-          <button
-            className="w-full rounded-xl bg-[#FE5300] px-4 py-3.5 text-sm font-extrabold text-white shadow-[0_4px_12px_rgba(254,83,0,0.2)] transition hover:bg-[#e94c00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FE5300] disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={() => window.dispatchEvent(new CustomEvent('twiggy:genie-checkout'))}
-            type="button"
-          >
-            Checkout with Genie
-          </button>
-          <p className="text-center text-[11px] text-[#635B56]">
-            Genie will show a safety receipt and ask you to confirm before placing the order.
-          </p>
+          <div className="safe-bottom fixed bottom-[calc(78px+env(safe-area-inset-bottom))] left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-swiggy-border/80 bg-white/95 px-4 pt-3 shadow-[0_-8px_30px_rgba(2,6,12,0.08)] backdrop-blur-xl">
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-swiggy-muted">
+                  Estimated total
+                </p>
+                <p className="text-lg font-extrabold leading-tight text-swiggy-ink">
+                  {currency.format(cart.total)}
+                </p>
+              </div>
+              <button
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FE5300] to-[#FF7A1A] px-4 py-3 text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(254,83,0,0.25)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FE5300] disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={() => window.dispatchEvent(new CustomEvent('twiggy:genie-checkout'))}
+                type="button"
+              >
+                <Sparkles aria-hidden="true" className="size-4" />
+                Checkout with Genie
+              </button>
+            </div>
+            <p className="mt-1.5 text-center text-[10px] text-[#635B56]">
+              Genie shows a safety receipt and asks you to confirm before placing the order.
+            </p>
+          </div>
         </>
       )}
     </div>

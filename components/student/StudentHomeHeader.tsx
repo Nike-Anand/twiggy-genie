@@ -32,8 +32,16 @@ export function StudentHomeHeader({
     health.data?.status === 'ok' && health.data.database === 'ok'
 
   return (
-    <header className="bg-[#092111] px-4 pb-4 pt-4 text-white">
-      <div className="flex min-h-[56px] items-center justify-between gap-3">
+    <header className="relative overflow-hidden border-b border-white/5 bg-gradient-to-br from-[#061a0c] via-[#0a2414] to-[#10351e] px-4 pb-4 pt-4 text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-16 size-44 rounded-full bg-[#FF5200]/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-12 top-24 size-40 rounded-full bg-emerald-400/10 blur-3xl"
+      />
+      <div className="relative flex min-h-[56px] items-center justify-between gap-3">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-1 text-[17px] font-extrabold tracking-tight">
             Twiggy

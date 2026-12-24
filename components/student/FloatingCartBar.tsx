@@ -8,7 +8,7 @@ import { cartApi, cartQueryKeys } from '@/services/api/client'
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 0,
 })
 
 export function FloatingCartBar() {

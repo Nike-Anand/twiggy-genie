@@ -122,23 +122,36 @@ export default function StudentProfilePage() {
 
   return (
     <div className="-mx-4 -mt-3 space-y-4 pb-2">
-      <header className="rounded-b-[28px] bg-swiggy-orange-soft px-5 pb-5 pt-4">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-swiggy-orange">
-          Your Twiggy
-        </p>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-swiggy-ink">
-          Hey, {name}!
-        </h1>
-        <p className="mt-1 truncate text-sm text-swiggy-muted">
-          {email ?? 'Signed in with your Twiggy account'}
-        </p>
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
-          <MapPin aria-hidden="true" className="size-4 shrink-0 text-swiggy-orange" />
-          <span className="text-xs font-semibold text-swiggy-ink">
-            {profile
-              ? `${profile.address}, ${profile.city}`
-              : 'Delivery address is loaded from your profile.'}
-          </span>
+      <header className="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-[#FFEFE6] via-swiggy-orange-soft to-[#FFF7F1] px-5 pb-5 pt-5">
+        <div
+          aria-hidden="true"
+          className="absolute -right-8 -top-10 size-32 rounded-full bg-[#FF5200]/10 blur-2xl"
+        />
+        <div className="relative">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-swiggy-orange">
+            Your Twiggy
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#FF5200] to-[#FF8A3D] text-lg font-extrabold text-white shadow-[0_8px_20px_rgba(255,82,0,0.25)]">
+              {(name.charAt(0) || 'T').toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-extrabold tracking-tight text-swiggy-ink">
+                Hey, {name}!
+              </h1>
+              <p className="mt-0.5 truncate text-sm text-swiggy-muted">
+                {email ?? 'Signed in with your Twiggy account'}
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center gap-2 rounded-2xl border border-white/80 bg-white/85 px-3 py-2.5 shadow-[0_4px_14px_rgba(80,48,38,0.05)]">
+            <MapPin aria-hidden="true" className="size-4 shrink-0 text-swiggy-orange" />
+            <span className="text-xs font-semibold text-swiggy-ink">
+              {profile
+                ? `${profile.address}, ${profile.city}`
+                : 'Delivery address is loaded from your profile.'}
+            </span>
+          </div>
         </div>
       </header>
 

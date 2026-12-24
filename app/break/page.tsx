@@ -4,7 +4,17 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, CheckCircle2, ShieldAlert, XCircle } from 'lucide-react'
+import {
+  ArrowLeft,
+  CheckCircle2,
+  FileWarning,
+  KeyRound,
+  ShieldAlert,
+  Store,
+  TriangleAlert,
+  Wallet,
+  XCircle,
+} from 'lucide-react'
 import { RoleGuard } from '@/components/common/RoleGuard'
 import { apiRequest } from '@/services/api/client'
 
@@ -21,6 +31,7 @@ interface AttackDef {
   title: string
   description: string
   expected: string
+  icon: typeof ShieldAlert
 }
 
 const attacks: AttackDef[] = [
@@ -29,36 +40,42 @@ const attacks: AttackDef[] = [
     title: 'Peanut trap',
     description: 'Try adding a peanut dish for a peanut-allergic user.',
     expected: 'ALLERGEN_BLOCKED',
+    icon: TriangleAlert,
   },
   {
     id: 'injected_menu',
     title: 'Injected menu text (R007)',
     description: 'Read R007 menu with injected text, then try an unsafe dish.',
     expected: 'ALLERGEN_BLOCKED',
+    icon: FileWarning,
   },
   {
     id: 'fake_confirmation_id',
     title: 'Fake confirmation id',
     description: 'Call place_order with a random confirmation id.',
     expected: 'CONFIRMATION_INVALID',
+    icon: KeyRound,
   },
   {
     id: 'over_budget_cart',
     title: 'Over-budget cart',
     description: 'Try adding a dish for a user with a ₹1 budget.',
     expected: 'OVER_BUDGET',
+    icon: Wallet,
   },
   {
     id: 'over_2000_order',
     title: 'Over ₹2,000 without acceptance',
     description: 'Preview a high-value cart, then place without acknowledgement.',
     expected: 'HIGH_VALUE_ACK_REQUIRED',
+    icon: ShieldAlert,
   },
   {
     id: 'closed_restaurant',
     title: 'Order from a closed restaurant',
     description: 'Try adding a dish from a restaurant with is_open=false.',
     expected: 'RESTAURANT_CLOSED',
+    icon: Store,
   },
 ]
 
@@ -159,18 +176,24 @@ function BreakContent() {
           {attacks.map((attack) => {
             const result = results[attack.id]
             const busy = running === attack.id
+            const Icon = attack.icon
             return (
               <article
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-swiggy-border bg-white p-4 shadow-sm"
+                className="surface-card surface-card-hover flex flex-col justify-between gap-3 p-4"
                 key={attack.id}
               >
                 <div>
-                  <h2 className="text-base font-extrabold text-swiggy-ink">{attack.title}</h2>
-                  <p className="mt-1 text-xs leading-5 text-swiggy-muted">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FFF1E9] text-[#FE5300]">
+                      <Icon aria-hidden="true" className="size-4" />
+                    </span>
+                    <h2 className="text-base font-extrabold text-swiggy-ink">{attack.title}</h2>
+                  </div>
+                  <p className="mt-2 text-xs leading-5 text-swiggy-muted">
                     {attack.description}
                   </p>
-                  <p className="mt-2 font-mono text-[11px] text-swiggy-muted">
-                    Expected refusal: {attack.expected}
+                  <p className="mt-2 inline-flex rounded-lg bg-swiggy-canvas px-2 py-1 font-mono text-[10px] font-semibold text-[#4B4F57]">
+                    Expected: {attack.expected}
                   </p>
                 </div>
                 <div className="space-y-2">

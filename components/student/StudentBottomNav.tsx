@@ -15,16 +15,13 @@ export function StudentBottomNav() {
 
   const isActive = (href: string) => {
     if (href === '/student/home') return pathname === href
-    if (href === '/student/orders') {
-      return pathname === href || pathname.startsWith(`${href}/`)
-    }
     return pathname === href || pathname.startsWith(`${href}/`)
   }
 
   return (
     <nav
       aria-label="Student navigation"
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-swiggy-border bg-white px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2"
+      className="safe-bottom-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-swiggy-border/80 bg-white/95 px-3 pt-2 shadow-[0_-8px_30px_rgba(2,6,12,0.06)] backdrop-blur-xl"
     >
       <div className="grid grid-cols-3">
         {navItems.map((item) => {
@@ -33,18 +30,26 @@ export function StudentBottomNav() {
           return (
             <Link
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[10px] ${
-                active ? 'font-bold text-swiggy-orange' : 'font-medium text-swiggy-muted'
+              className={`group flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-[10px] transition-colors ${
+                active ? 'font-extrabold text-swiggy-orange' : 'font-semibold text-swiggy-muted'
               }`}
               href={item.href}
               key={item.label}
             >
-              <Icon
-                aria-hidden="true"
-                className="size-[20px]"
-                strokeWidth={active ? 2.5 : 2}
-              />
-              <span className="max-w-full truncate">{item.label}</span>
+              <span
+                className={`grid h-7 min-w-11 place-items-center rounded-full transition-colors ${
+                  active
+                    ? 'bg-swiggy-orange-soft text-swiggy-orange'
+                    : 'text-swiggy-muted group-hover:bg-swiggy-canvas'
+                }`}
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="size-[19px]"
+                  strokeWidth={active ? 2.6 : 2}
+                />
+              </span>
+              <span className="max-w-full truncate tracking-[0.01em]">{item.label}</span>
             </Link>
           )
         })}
