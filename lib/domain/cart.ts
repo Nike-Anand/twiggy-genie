@@ -124,18 +124,22 @@ export async function addToCart(
   }
 
   const db = getDb();
-  const profile = await getProfile(userId);
+  const [profile, dishRows, cart] = await Promise.all([
+    getProfile(userId),
+    db
+      .select({ dish: dishes, restaurant: restaurants })
+      .from(dishes)
+      .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
+      .where(eq(dishes.id, input.dishId))
+      .limit(1),
+    getOrCreateCartRow(userId),
+  ]);
+
   if (!profile) {
     throw new DomainError("PROFILE_NOT_FOUND", "Profile not found", 404);
   }
 
-  const [dishRow] = await db
-    .select({ dish: dishes, restaurant: restaurants })
-    .from(dishes)
-    .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
-    .where(eq(dishes.id, input.dishId))
-    .limit(1);
-
+  const dishRow = dishRows[0];
   if (!dishRow) {
     throw new DomainError("DISH_NOT_FOUND", "Dish not found", 404);
   }
@@ -151,8 +155,6 @@ export async function addToCart(
       next_open_time: openStatus.nextOpenTime,
     });
   }
-
-  const cart = await getOrCreateCartRow(userId);
 
   const policy = checkDish(
     {
