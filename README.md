@@ -26,6 +26,15 @@ Live deployment: **https://twiggy-genie-ten-gules.vercel.app**
 
 **Honest limit:** An outside MCP client can still call `preview_order` and immediately pass the returned `confirmation_id` to `place_order` without asking its human, because the MCP server cannot see a "yes" it never received.
 
+## Demo / Test Login
+
+- **One-click Demo Account** on `/login`: `demo@twiggy.local` (`Diet: Veg`, `Location: Bengaluru Center, Bengaluru`, `Allergens: peanut`, `Budget: ₹1,000`).
+
+## AI Usage Log
+
+- **Coding Assistant**: Used Antigravity (Gemini) for scaffolding, Drizzle schema/migrations, MCP server/client wiring, Vitest test suites, and debugging Vercel/Groq/Neon integration.
+- **Runtime LLM**: Genie uses Groq (`openai/gpt-oss-120b`) as primary and Gemini (`gemini-4-hydrogen`) as fallback via the Vercel AI SDK, with per-turn token, latency, and cost logging.
+
 ## Further Reading
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, data model, and design trade-offs.
