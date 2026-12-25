@@ -287,6 +287,42 @@ export default function LoginPage() {
                 <ArrowRight aria-hidden="true" className="size-4" />
               </button>
             </form>
+
+            <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-amber-900">
+                  Demo Account
+                </span>
+                <span className="text-[11px] font-medium text-amber-700">
+                  demo@twiggy.local
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs leading-5 text-amber-900/90">
+                Defaults: <strong>Diet:</strong> Veg · <strong>Location:</strong> Bengaluru Center,
+                Bengaluru · <strong>Allergens:</strong> peanut · <strong>Budget:</strong> ₹1,000
+              </p>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={async () => {
+                  setError(null)
+                  setSubmitting(true)
+                  try {
+                    const res = await fetch('/api/auth/demo', { method: 'POST' })
+                    if (!res.ok) {
+                      setError('Demo sign-in failed')
+                      return
+                    }
+                    router.push('/student/home')
+                  } finally {
+                    setSubmitting(false)
+                  }
+                }}
+                className="mt-3 w-full rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-50"
+              >
+                {submitting ? 'Signing in...' : 'One-click Demo Sign In'}
+              </button>
+            </div>
           </div>
 
           <div className="mt-8">
